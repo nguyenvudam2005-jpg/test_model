@@ -1,0 +1,101 @@
+HUONG DAN SU DUNG YOLO
+======================
+
+1. Yeu cau
+----------
+- Python da duoc cai san tren may.
+- File trong thu muc nay:
+  - best.pt: file model YOLO.
+  - test_yolo.py: chay nhan dien tren anh, video, thu muc, URL hoac camera.
+  - camera_yolo.py: chay nhan dien truc tiep bang webcam.
+
+Neu chua cai thu vien, chay lenh:
+
+pip install ultralytics opencv-python
+
+
+2. Chay nhan dien tren anh hoac video
+-------------------------------------
+Dung file test_yolo.py.
+
+Vi du voi anh:
+
+python test_yolo.py --source duong_dan_anh.jpg
+
+Vi du voi video:
+
+python test_yolo.py --source duong_dan_video.mp4
+
+Vi du voi mot thu muc anh:
+
+python test_yolo.py --source duong_dan_thu_muc
+
+Ket qua mac dinh se duoc luu trong:
+
+runs/detect/test
+
+
+3. Chay bang camera qua test_yolo.py
+------------------------------------
+Dung camera mac dinh:
+
+python test_yolo.py --source 0 --show
+
+Neu khong muon luu ket qua, them --no-save:
+
+python test_yolo.py --source 0 --show --no-save
+
+
+4. Chay camera truc tiep bang camera_yolo.py
+--------------------------------------------
+Dung camera mac dinh:
+
+python camera_yolo.py
+
+Dung camera khac, vi du camera so 1:
+
+python camera_yolo.py --camera 1
+
+Tang kich thuoc cua so hien thi:
+
+python camera_yolo.py --window-width 1600 --window-height 900
+
+Nhan phim q hoac Esc de thoat cua so camera.
+
+
+5. Mot so tuy chon hay dung
+---------------------------
+Dung file model khac:
+
+python test_yolo.py --weights ten_model.pt --source duong_dan_anh.jpg
+
+Thay doi nguong tin cay:
+
+python test_yolo.py --source duong_dan_anh.jpg --conf 0.5
+
+Chay bang CPU:
+
+python test_yolo.py --source duong_dan_anh.jpg --device cpu
+
+Chay bang GPU dau tien:
+
+python test_yolo.py --source duong_dan_anh.jpg --device 0
+
+Thay doi kich thuoc anh suy luan:
+
+python test_yolo.py --source duong_dan_anh.jpg --imgsz 640
+
+
+6. Kiem tra danh gia voi data.yaml
+----------------------------------
+Neu co file data.yaml, co the chay validation:
+
+python test_yolo.py --data data.yaml
+
+
+7. Loi thuong gap
+-----------------
+- Bao loi "Weights file not found": kiem tra file best.pt co nam trong thu muc hien tai khong.
+- Bao loi thieu thu vien: chay lai lenh pip install ultralytics opencv-python.
+- Khong mo duoc camera: thu doi --camera 1 hoac kiem tra camera co dang bi ung dung khac su dung khong.
+- Cua so camera bi cham: tang --conf, giam --imgsz, hoac dung GPU neu may co ho tro.

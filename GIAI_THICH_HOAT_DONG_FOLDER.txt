@@ -1,0 +1,211 @@
+GIAI THICH HOAT DONG CUA FOLDER test_model
+===========================================
+
+1. Muc dich cua folder
+----------------------
+Folder nay dung de test va chay model YOLO da train san. Model chinh la file
+best.pt. Hai file Python trong folder cung cap 2 cach chay:
+
+- test_yolo.py: chay nhan dien tren anh, video, thu muc, URL hoac camera.
+- camera_yolo.py: chay nhan dien truc tiep bang webcam/camera va hien thi lien tuc.
+
+
+2. Cau truc file
+----------------
+best.pt
+  File model YOLO da duoc train. Chuong trinh se nap file nay de nhan dien doi
+  tuong. Neu doi ten hoac dat model o vi tri khac, can truyen tham so --weights.
+
+test_yolo.py
+  File chay test linh hoat. Co the dung cho anh, video, folder anh, URL hoac
+  camera index. File nay co the luu ket qua vao thu muc runs/detect/test.
+
+camera_yolo.py
+  File chay camera real-time. Chuong trinh mo webcam, doc tung frame, dua vao
+  YOLO, ve bounding box/label/FPS va hien thi len cua so OpenCV.
+
+HUONG_DAN_SU_DUNG.txt
+  File huong dan lenh chay co ban va cac loi thuong gap.
+
+GIAI_THICH_HOAT_DONG_FOLDER.txt
+  File ban dang doc. File nay giai thich vai tro cua tung file va cach cac file
+  phoi hop voi nhau.
+
+__pycache__
+  Thu muc Python tu tao ra khi chay chuong trinh. Co the bo qua. Khong can sua.
+
+runs/detect
+  Thu muc output do Ultralytics tao ra khi chay test_yolo.py va co luu ket qua.
+  Neu chua chay chuong trinh hoac chay voi --no-save thi co the chua co thu muc nay.
+
+
+3. Luong hoat dong cua test_yolo.py
+-----------------------------------
+test_yolo.py duoc dung khi muon test model tren file dau vao cu the.
+
+Luong chay:
+1. Nguoi dung go lenh, vi du:
+   python test_yolo.py --source image.jpg
+
+2. Ham parse_args() doc cac tham so nhu:
+   - --weights: file model, mac dinh best.pt.
+   - --source: anh, video, folder, URL hoac camera index.
+   - --data: file data.yaml neu muon danh gia model.
+   - --conf: nguong tin cay.
+   - --iou: nguong IoU cho viec loc box trung.
+   - --imgsz: kich thuoc anh dua vao model.
+   - --device: cpu hoac GPU.
+   - --project va --name: noi luu ket qua.
+
+3. Chuong trinh kiem tra file weights co ton tai khong.
+
+4. Chuong trinh nap model bang:
+   YOLO(str(weights))
+
+5. Neu nguoi dung co truyen --data, chuong trinh chay validation bang:
+   model.val(...)
+
+6. Neu khong co --data, chuong trinh bat buoc phai co --source va chay:
+   model.predict(...)
+
+7. Ket qua duoc in ra terminal theo dang:
+   [1] image.jpg: ten_lop: so_luong
+
+8. Neu khong dung --no-save, anh/video ket qua se duoc luu trong:
+   runs/detect/test
+
+
+4. Luong hoat dong cua camera_yolo.py
+-------------------------------------
+camera_yolo.py duoc dung khi muon xem nhan dien truc tiep tu camera.
+
+Luong chay:
+1. Nguoi dung go lenh:
+   python camera_yolo.py
+
+2. Ham parse_args() doc cac tham so nhu:
+   - --weights: file model, mac dinh best.pt.
+   - --camera: camera index, mac dinh 0.
+   - --conf: nguong tin cay.
+   - --iou: nguong IoU.
+   - --imgsz: kich thuoc anh suy luan.
+   - --device: cpu hoac GPU.
+   - --width va --height: do phan giai lay tu camera.
+   - --window-width va --window-height: kich thuoc cua so hien thi.
+
+3. Chuong trinh kiem tra file best.pt co ton tai khong.
+
+4. Chuong trinh nap model YOLO mot lan truoc vong lap.
+
+5. Ham open_camera() mo camera bang OpenCV.
+   Tren Windows, chuong trinh dung cv2.CAP_DSHOW de mo webcam on dinh hon.
+
+6. Chuong trinh tao cua so hien thi bang OpenCV va dat kich thuoc cua so.
+
+7. Vong lap chinh bat dau:
+   - Doc 1 frame tu camera.
+   - Dua frame vao model.predict().
+   - Lay ket qua dau tien bang [0].
+   - Dung result.plot() de ve bounding box va label.
+   - Tinh FPS dua tren thoi gian giua 2 frame.
+   - Ghi FPS len anh bang cv2.putText().
+   - Hien thi anh bang cv2.imshow().
+   - Neu bam q hoac Esc thi thoat.
+
+8. Khi thoat, khoi finally se chay:
+   - cap.release() de giai phong camera.
+   - cv2.destroyAllWindows() de dong cua so.
+
+
+5. Su khac nhau giua hai file chay
+----------------------------------
+test_yolo.py:
+- Phu hop khi can test anh/video/folder.
+- Co luu ket qua ra folder runs/detect.
+- Co the dung --data de validation.
+- Co the dung --source 0 --show de chay camera, nhung khong toi uu bang
+  camera_yolo.py cho viec xem real-time lau dai.
+
+camera_yolo.py:
+- Phu hop khi can xem camera truc tiep.
+- Hien FPS tren khung hinh.
+- Khong mac dinh luu video/anh ket qua.
+- Co tham so rieng de tang kich thuoc cua so hien thi.
+
+
+6. Cac lenh chay quan trong
+---------------------------
+Cai thu vien:
+pip install ultralytics opencv-python
+
+Chay nhan dien tren anh:
+python test_yolo.py --source image.jpg
+
+Chay nhan dien tren video:
+python test_yolo.py --source video.mp4
+
+Chay nhan dien tren folder:
+python test_yolo.py --source folder_anh
+
+Chay camera truc tiep:
+python camera_yolo.py
+
+Chay camera voi cua so lon hon:
+python camera_yolo.py --window-width 1920 --window-height 1080
+
+Chay bang CPU:
+python camera_yolo.py --device cpu
+
+Chay bang GPU dau tien:
+python camera_yolo.py --device 0
+
+
+7. Cac tham so anh huong den toc do va do chinh xac
+--------------------------------------------------
+--conf
+  Tang conf se bot hien thi ket qua yeu, giam false positive, nhung co the bo
+  sot vat the kho nhin.
+
+--iou
+  Dieu chinh muc do loc cac bounding box trung nhau.
+
+--imgsz
+  Tang imgsz co the giup phat hien vat the nho tot hon, nhung se cham hon.
+  Giam imgsz se tang FPS nhung co the giam do chinh xac.
+
+--device
+  Dung --device 0 neu may co GPU NVIDIA va CUDA hoat dong.
+  Dung --device cpu neu muon ep chay CPU.
+
+--width va --height
+  Thay doi do phan giai frame lay tu camera.
+
+--window-width va --window-height
+  Chi thay doi kich thuoc cua so hien thi, khong lam thay doi do phan giai
+  frame lay tu camera.
+
+
+8. Cach sua khi gap loi
+-----------------------
+Loi thieu thu vien:
+  Chay lai:
+  pip install ultralytics opencv-python
+
+Loi khong tim thay best.pt:
+  Kiem tra file best.pt co nam trong folder hien tai khong.
+  Neu file model co ten khac, chay:
+  python camera_yolo.py --weights ten_model.pt
+
+Loi khong mo duoc camera:
+  Thu camera index khac:
+  python camera_yolo.py --camera 1
+
+Khung hinh bi cham:
+  Giam imgsz:
+  python camera_yolo.py --imgsz 416
+
+  Hoac tang conf:
+  python camera_yolo.py --conf 0.5
+
+  Hoac chay bang GPU neu co:
+  python camera_yolo.py --device 0
